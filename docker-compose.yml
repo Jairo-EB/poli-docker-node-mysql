@@ -1,0 +1,30 @@
+﻿services:
+  db:
+    image: mysql:8.0
+    container_name: bd_poli_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: poli_db
+      MYSQL_USER: poli
+      MYSQL_PASSWORD: poli123
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+
+  web:
+    build: ./app
+    container_name: servidor_poli_web
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_USER: poli
+      DB_PASSWORD: poli123
+      DB_NAME: poli_db
+      DB_PORT: 3306
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    restart: unless-stopped
